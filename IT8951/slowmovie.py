@@ -27,6 +27,22 @@ def generate_frame(in_filename, out_filename, time, width, height):
         .run(capture_stdout=True, capture_stderr=True)
     )
 
+def next_video(current):
+    films = sorted(f for f in os.listdir(viddir) if f.endswith('.mp4') and not f.startswith('.'))
+    queued = ''
+    if os.path.exists('playNext'):
+        with open('playNext') as f:
+            queued = f.read().strip()
+        os.remove('playNext')
+    if queued in films:
+        return queued
+    if current in films:
+        return films[(films.index(current) + 1) % len(films)]
+    return films[0]
+
+def count_frames(path):
+    return int(ffmpeg.probe(path)['streams'][0]['nb_frames'])
+
 def check_mp4(value):
     if not value.endswith('.mp4'):
         raise argparse.ArgumentTypeError("%s should be an .mp4 file" % value)
@@ -154,7 +170,7 @@ height = 1404
 inputVid = viddir + currentVideo
 
 # Check how many frames are in the movie 
-frameCount = int(ffmpeg.probe(inputVid)['streams'][0]['nb_frames'])
+frameCount = count_frames(inputVid)
 print("there are %d frames in this video" %frameCount)
 
 while 1: 
@@ -192,11 +208,10 @@ while 1:
         log.write(str(currentPosition))
         log.close() 
     
-        thisVideo = movieList.index(currentVideo)
-        if thisVideo < len(movieList)-1:
-            currentVideo = movieList[thisVideo+1]
-        else:
-            currentVideo = movieList[0]
+        currentVideo = next_video(currentVideo)
+        inputVid = viddir + currentVideo
+        frameCount = count_frames(inputVid)
+        print('Starting %s, %d frames' %(currentVideo,frameCount))
 
     log = open(logdir + '%s<progress'%currentVideo, 'w')
     log.write(str(currentPosition))
