@@ -65,7 +65,7 @@ def display_gradient(display):
     display.draw_partial(constants.DisplayModes.DU)
 
 def display_image_8bpp(display, img_path):
-    print('Displaying "{}"...'.format(img_path))
+    #print('Displaying "{}"...'.format(img_path))
 
     # clearing image to white
     display.frame_buf.paste(0xFF, box=(0, 0, display.width, display.height))
